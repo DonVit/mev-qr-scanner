@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+.npm-cache/
+dist/
+coverage/
+expo-env.d.ts
+android/
+ios/

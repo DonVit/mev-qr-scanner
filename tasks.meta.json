@@ -1,0 +1,599 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "Create `package.json` with all dependencies (expo, expo-router, expo-camera, react-native-webview, redux toolkit, react-redux, async-storage, expo-crypto, nativewind, tailwindcss)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593888591
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593903346
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594680592
+      }
+    ],
+    "Create `app.json` (Expo config, camera permission, scheme, typedRoutes)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593888782
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594686689
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594887001
+      }
+    ],
+    "Create `tsconfig.json` (strict mode, path aliases)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593888976
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594889711
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594908441
+      }
+    ],
+    "Create `babel.config.js` (NativeWind preset + module-resolver for path aliases)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593889131
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594910912
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594940066
+      }
+    ],
+    "Create `metro.config.js` (withNativeWind wrapper)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593889288
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594942976
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594990257
+      }
+    ],
+    "Create `tailwind.config.js` (content paths, NativeWind preset, custom primary color)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593889438
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794594992826
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595271501
+      }
+    ],
+    "Create `global.css` (@tailwind directives)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593889572
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595274171
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595292472
+      }
+    ],
+    "Create `nativewind-env.d.ts`": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593889701
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595295111
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595306764
+      }
+    ],
+    "Create `types/models.ts` (`ScannedEntry`, `ReceiptMeta`, `ReceiptItem`, `ReceiptData`, `SortDirection`, `SortableColumn`)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593889861
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595312643
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595340538
+      }
+    ],
+    "Create `constants/config.ts` (`RECEIPT_DOMAIN`, `RECEIPT_URL_REGEX`, `WEBVIEW_TIMEOUT_MS`, `STORAGE_KEY`, `CURRENCY_DEFAULT`)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593890028
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595343416
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595364280
+      }
+    ],
+    "Create `store/slices/receiptsSlice.ts` (`addEntry`, `removeEntry`, `setEntries` reducers; `selectAllEntries`, `selectEntryById` selectors)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593890185
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595367486
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595446545
+      }
+    ],
+    "Create `store/index.ts` (`configureStore`, export `RootState`, `AppDispatch`)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593890350
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595451110
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595469965
+      }
+    ],
+    "Create `hooks/useAppDispatch.ts`": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593890522
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595472873
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595493411
+      }
+    ],
+    "Create `hooks/useAppSelector.ts`": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593890697
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595496277
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595508285
+      }
+    ],
+    "Create `utils/storage.ts` (`saveEntries`, `loadEntries`, `addEntryToStorage` using AsyncStorage)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593890873
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595512053
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595547779
+      }
+    ],
+    "Create `utils/parseReceiptUrl.ts` (validate URL with regex, parse 4 path segments into `ReceiptMeta`)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593891038
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595550809
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595585143
+      }
+    ],
+    "Create `utils/extractReceiptData.js` (self-invoking JS string injected into WebView to extract items + merchant from DOM; `window.ReactNativeWebView.postMessage(JSON.stringify(result))`)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593891201
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595588097
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595682642
+      }
+    ],
+    "Create `components/ui/LoadingOverlay.tsx` (`ActivityIndicator` + message prop)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593891360
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595688848
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595789264
+      }
+    ],
+    "Create `components/ui/ErrorMessage.tsx` (message + \"Back to Scanner\" button + optional \"Open in Browser\" via `Linking.openURL`)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593891513
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595791982
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595842648
+      }
+    ],
+    "Create `components/receipt/SortableHeader.tsx` (tappable header cell, active indicator ↑/↓, three-state toggle via `onPress` callback)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593891682
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595845653
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595899810
+      }
+    ],
+    "Create `components/receipt/ReceiptHeader.tsx` (fiscal code, receipt number, date, total from `ReceiptMeta`; merchant name from `ReceiptData` with placeholder)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593891920
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595902922
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595962198
+      }
+    ],
+    "Create `components/receipt/ReceiptTable.tsx` (owns `sortCol`/`sortDir` state; `useMemo` for sorted items; fixed-width columns via `useWindowDimensions`; summary row)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593892141
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794595964790
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596089378
+      }
+    ],
+    "Create `components/receipt/HiddenWebView.tsx` (`react-native-webview` with `width:0, height:0`; injects `extractReceiptData.js` on `onLoadEnd`; 15s timeout; `onData`/`onError` callbacks)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593892325
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596092194
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596163803
+      }
+    ],
+    "Create `components/scanner/QRScanner.tsx` (full-screen `CameraView`, QR targeting overlay, `useCameraPermissions`, `useFocusEffect` to reset lock, URL validation before dispatch)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593892507
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596166833
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596234489
+      }
+    ],
+    "Create `app/_layout.tsx` (Redux `Provider`, import `global.css`, `Stack` navigator, load AsyncStorage entries on mount)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593892685
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596237488
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596282415
+      }
+    ],
+    "Create `app/index.tsx` (renders `<QRScanner />`)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593892840
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596286509
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596322127
+      }
+    ],
+    "Create `app/receipt/[id].tsx` (gets `id` from params → `selectEntryById` → `parseReceiptUrl` → renders header + hidden WebView + loading/table toggle)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593893012
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596325069
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596439949
+      }
+    ],
+    "Create `app/+not-found.tsx`": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593893174
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596442507
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596455049
+      }
+    ],
+    "Wire `HiddenWebView` `onData` → unmount WebView, render `ReceiptTable`": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593893357
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596461062
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596478368
+      }
+    ],
+    "Wire `HiddenWebView` `onError` → render `ErrorMessage` with \"Open in Browser\" fallback": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593893528
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596481102
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596495203
+      }
+    ],
+    "Set WebView `userAgent` to a standard mobile browser string to avoid 403 blocks": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593893685
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596497845
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596510843
+      }
+    ],
+    "Confirm JS injection selectors against live mev.sfs.md DOM (first real-device test)": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593893832
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596513884
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596639650
+      }
+    ],
+    "Update `extractReceiptData.js` selectors based on real DOM findings": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593894016
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596642251
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596753192
+      }
+    ],
+    "Test sort: asc → desc → reset cycle on all four columns": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593894194
+      },
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794596758455
+      }
+    ],
+    "Test camera permission grant/deny flows": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593894456
+      }
+    ],
+    "Test invalid QR code alert and scanner reactivation": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593894619
+      }
+    ],
+    "Test AsyncStorage persistence across app restarts": [
+      {
+        "executionId": "be313d8e-54e0-42a7-b4c1-a28500188b09",
+        "chatSessionId": "sess_2bdc1277-d33f-4f1a-9e25-f7f0ee7079dc",
+        "timestamp": 1794593894776
+      }
+    ]
+  }
+}
