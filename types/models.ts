@@ -2,6 +2,7 @@ export interface ScannedEntry {
   id: string;
   url: string;
   timestamp: string;
+  backendId?: string;
   data?: ReceiptData;
 }
 

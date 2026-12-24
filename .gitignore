@@ -4,5 +4,7 @@ node_modules/
 dist/
 coverage/
 expo-env.d.ts
+.env
+backend/.env
 android/
 ios/

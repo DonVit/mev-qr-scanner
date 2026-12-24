@@ -13,6 +13,16 @@ npm start
 
 Open the development session on the phone, grant camera access, and scan an SFS receipt. Use a real QR code to check the camera, the receipt page, and the browser fallback.
 
+## Local backend
+
+The Fastify API and PostgreSQL schema are in `backend/`. Start Docker Desktop, then run:
+
+```sh
+docker compose -f backend/compose.yaml up --build
+```
+
+The API is available at `http://localhost:3000`; `GET /ready` checks its database connection. Android emulators use `http://10.0.2.2:3000` by default and iOS simulators use `http://127.0.0.1:3000`. For a physical phone, create a root `.env` with `EXPO_PUBLIC_API_URL=http://<computer-lan-ip>:3000`, restart Expo, and make sure the phone can reach that address. Local receipt scans remain available if the API is offline; a scan is sent to the backend after it is saved locally. Each install generates a stable random device UUID in AsyncStorage and sends it with a default platform name, OS version, and app version. This records which devices scanned each shared receipt; it is not authentication.
+
 ## Checks
 
 ```sh

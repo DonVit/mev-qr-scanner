@@ -15,6 +15,8 @@ function isScannedEntry(value: unknown): value is ScannedEntry {
     "id" in value &&
     typeof value.id === "string" &&
     value.id.length > 0 &&
+    (!(("backendId" in value) && value.backendId !== undefined) ||
+      (typeof value.backendId === "string" && value.backendId.length > 0)) &&
     "url" in value &&
     typeof value.url === "string" &&
     parseReceiptUrl(value.url) !== null &&
@@ -39,7 +41,7 @@ export async function loadEntries(): Promise<ScannedEntry[]> {
       urls.add(url);
       return true;
     })
-    .map(({ id, url, timestamp }) => ({ id, url, timestamp }));
+    .map(({ id, url, timestamp, backendId }) => ({ id, url, timestamp, backendId }));
   if (!entries.length) return entries;
 
   const cache = new Map(
@@ -53,10 +55,11 @@ export async function loadEntries(): Promise<ScannedEntry[]> {
 }
 
 export async function saveEntries(entries: ScannedEntry[]): Promise<void> {
-  const scans = entries.map(({ id, url, timestamp }) => ({
+  const scans = entries.map(({ id, url, timestamp, backendId }) => ({
     id,
     url,
     timestamp,
+    ...(backendId ? { backendId } : {}),
   }));
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(scans));
 }
