@@ -33,7 +33,7 @@ npm test
 
 ## Requirements decisions
 
-- The detailed requirements and design specify a WebView for the JavaScript-rendered receipt, AsyncStorage for scanned URLs, and a Scanner → Receipt stack.
+- The detailed [requirements](docs/requirements.md) and [design](docs/design.md) specify a WebView for the JavaScript-rendered receipt, AsyncStorage for scanned URLs, and a Scanner → Receipt stack.
 - The scanner ignores unrelated QR codes and shows the validation alert for malformed links to the SFS receipt verifier.
 - Expo Router uses the version paired with Expo SDK 58. The receipt index is sortable along with the other four columns.
 - DOM extraction is tested against a synthetic table fixture. The selectors in `utils/extractReceiptData.js` still need confirmation against a live SFS receipt on a phone. The WebView uses its default user agent and offers a browser fallback if loading or parsing fails.
