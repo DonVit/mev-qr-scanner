@@ -51,13 +51,25 @@ test.each([
   siftReceipt.replace("sift-mev.sfs.md", "sift-mev.sfs.md.example"),
   siftReceipt.replace("https://", "http://"),
   siftReceipt.replace("/receipt/", "/receipt-verifier/"),
-  siftReceipt.replace("sift-mev.sfs.md", "mev.sfs.md"),
   `${prefix}/0123456789ABCDEF0123456789ABCDE`,
   `${prefix}/0123456789ABCDEF0123456789ABCDEG`,
   `${prefix}/0123456789ABCDEF0123456789ABCDEF?extra`,
 ])("rejects invalid receipt URL %s", (url) => {
   expect(parseReceiptUrl(url)).toBeNull();
 });
+
+test.each(["receipts.sfs.md", "archive.gov.sfs.md", "sfs.md"])(
+  "accepts receipt URLs hosted at %s",
+  (hostname) => {
+    const url = prefix.replace("mev.sfs.md", hostname) +
+      "/J702001462/1646.86/13366/2026-11-07";
+    expect(isReceiptQrCandidate(url)).toBe(true);
+    expect(parseReceiptUrl(url)).toMatchObject({
+      fiscalCode: "J702001462",
+      receiptNumber: "13366",
+    });
+  },
+);
 
 test("distinguishes a malformed SFS receipt link from unrelated QR data", () => {
   expect(isReceiptQrCandidate(prefix)).toBe(true);
@@ -72,9 +84,12 @@ test("distinguishes a malformed SFS receipt link from unrelated QR data", () => 
   expect(isReceiptQrCandidate("Plain QR text")).toBe(false);
 });
 
-test("allows the two SFS verifier origins in the receipt viewer", () => {
+test("allows HTTPS origins inside the SFS domain in the receipt viewer", () => {
   expect(isReceiptOrigin(prefix)).toBe(true);
   expect(isReceiptOrigin(siftReceipt)).toBe(true);
+  expect(isReceiptOrigin("https://archive.gov.sfs.md/receipt/example")).toBe(
+    true,
+  );
   expect(isReceiptOrigin(siftReceipt.replace("https://", "http://"))).toBe(
     false,
   );

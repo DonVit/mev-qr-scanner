@@ -31,7 +31,7 @@ The URL path itself encodes four key fields (fiscal code, total, receipt number,
 **As a user**, I want the app to silently ignore unrelated QR codes and alert me only when it cannot process a receipt.
 
 **Acceptance Criteria:**
-- AC-2.1: The scanned URL is validated against the pattern `mev.sfs.md/receipt-verifier/{fiscal-code}/{total}/{receipt-number}/{date}` using a regex.
+- AC-2.1: The scanned URL must use HTTPS on `sfs.md` or one of its subdomains, and match a supported receipt path such as `/receipt-verifier/{fiscal-code}/{total}/{receipt-number}/{date}`.
 - AC-2.2: All four path segments must be present and non-empty; if not, an alert is shown: "Not a valid SFS receipt QR code."
 - AC-2.3: After dismissing the alert, the scanner reactivates immediately.
 - AC-2.4: If the URL is valid, the app proceeds to storage and navigation without any alert.

@@ -4,12 +4,19 @@ import type { ReceiptData, ReceiptMeta } from "@/types/models";
 const RECEIPT_URL =
   /^https:\/\/([^/?#\\\s]+)(\/[^/?#\\\s]+)\/([^/?#\\\s]+)(?:\/(\d+(?:\.\d+)?)\/(\d+)\/(\d{4}-\d{2}-\d{2}))?$/;
 
+function isSfsHostname(hostname: string): boolean {
+  return RECEIPT_SITES.some(
+    ({ hostname: domain }) =>
+      hostname === domain || hostname.endsWith("." + domain),
+  );
+}
+
 export function isReceiptQrCandidate(value: string): boolean {
   try {
     const { hostname, pathname } = new URL(value);
     return RECEIPT_SITES.some(
       (site) =>
-        site.hostname === hostname &&
+        isSfsHostname(hostname) &&
         (pathname === site.path || pathname.startsWith(site.path + "/")),
     );
   } catch {
@@ -19,8 +26,8 @@ export function isReceiptQrCandidate(value: string): boolean {
 
 export function isReceiptOrigin(value: string): boolean {
   try {
-    const { origin } = new URL(value);
-    return RECEIPT_SITES.some((site) => origin === "https://" + site.hostname);
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.port && isSfsHostname(url.hostname);
   } catch {
     return false;
   }
@@ -42,7 +49,7 @@ export function parseReceiptUrl(url: string): ReceiptMeta | null {
   const [, hostname, path, encodedIdentifier, amount, receiptNumber, date] =
     match;
   const site = RECEIPT_SITES.find(
-    (site) => hostname === site.hostname && path === site.path,
+    (site) => isSfsHostname(hostname) && path === site.path,
   );
   if (!site) return null;
 

@@ -6,17 +6,18 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const app = Fastify({ logger: true, bodyLimit: 256 * 1024 });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const sites = new Map([
-  ["mev.sfs.md", "/receipt-verifier"],
-  ["sift-mev.sfs.md", "/receipt"],
-]);
+function isSfsHostname(hostname) {
+  return hostname === "sfs.md" || hostname.endsWith(".sfs.md");
+}
 
 function canonicalReceiptUrl(value) {
   if (typeof value !== "string" || value.length > 2048) return null;
   let url;
   try { url = new URL(value); } catch { return null; }
-  const path = sites.get(url.hostname);
-  if (url.protocol !== "https:" || url.port || !path || url.username || url.password || url.search || url.hash) return null;
+  if (url.protocol !== "https:" || url.port || !isSfsHostname(url.hostname) || url.username || url.password || url.search || url.hash) return null;
+  const path = url.pathname.startsWith("/receipt-verifier/") ? "/receipt-verifier" :
+    url.pathname.startsWith("/receipt/") ? "/receipt" : null;
+  if (!path) return null;
   const parts = url.pathname.split("/");
   if (parts[1] !== path.slice(1)) return null;
   const identifier = parts[2];
@@ -25,11 +26,11 @@ function canonicalReceiptUrl(value) {
     const decoded = decodeURIComponent(identifier);
     if (!decoded || /[/\\?#\s]/.test(decoded) || /^\.{1,2}$/.test(decoded)) return null;
   } catch { return null; }
-  if (url.hostname === "mev.sfs.md") {
-    if (parts.length !== 6 || !/^\d+(?:\.\d+)?$/.test(parts[3]) || !/^\d+$/.test(parts[4]) || !validDate(parts[5])) return null;
-  } else if (parts.length !== 3 && parts.length !== 6) return null;
-  if (url.hostname === "sift-mev.sfs.md" && parts.length === 6 && (!/^\d+(?:\.\d+)?$/.test(parts[3]) || !/^\d+$/.test(parts[4]) || !validDate(parts[5]))) return null;
-  if (url.hostname === "sift-mev.sfs.md" && parts.length === 3 && !/^[0-9a-f]{32}$/i.test(identifier)) return null;
+  if (parts.length === 3) {
+    if (!/^[0-9a-f]{32}$/i.test(identifier)) return null;
+  } else if (parts.length !== 6 || !/^\d+(?:\.\d+)?$/.test(parts[3]) || !/^\d+$/.test(parts[4]) || !validDate(parts[5])) {
+    return null;
+  }
   return `https://${url.hostname}${url.pathname}`;
 }
 
@@ -44,7 +45,7 @@ function metadataFromUrl(value) {
   const parts = url.pathname.split("/");
   if (parts.length !== 6) return { currency: "MDL" };
   return {
-    ...(url.hostname === "mev.sfs.md" ? { fiscalCode: decodeURIComponent(parts[2]) } : { registrationNumber: decodeURIComponent(parts[2]) }),
+    ...(parts[1] === "receipt-verifier" ? { fiscalCode: decodeURIComponent(parts[2]) } : { registrationNumber: decodeURIComponent(parts[2]) }),
     total: parts[3], receiptNumber: parts[4], receiptDate: parts[5], currency: "MDL",
   };
 }

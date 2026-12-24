@@ -197,7 +197,7 @@ Response (duplicate case):
 
 The first submission returns the same shape with `201` and `created: true`. Numeric database values are serialized as decimal strings to avoid precision loss. Convert to numbers only at the existing mobile UI/domain boundary.
 
-URL canonicalization must be conservative and consistent: accept only supported HTTPS hosts and paths, normalize host case and harmless URL encoding, reject credentials, fragments, unexpected query parameters, and malformed path fields. Store the canonical URL used for uniqueness.
+URL canonicalization must be conservative and consistent: accept HTTPS on `sfs.md` or a hostname ending in `.sfs.md` and a supported receipt path, normalize host case and harmless URL encoding, reject credentials, fragments, unexpected query parameters, and malformed path fields. Store the canonical URL used for uniqueness.
 
 ### `PUT /receipts/:id/data`
 
