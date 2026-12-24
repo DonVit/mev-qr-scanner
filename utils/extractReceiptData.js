@@ -141,10 +141,10 @@ export const extractReceiptData = String.raw`
       if (parts.length !== 2) continue;
       const qty = amount(parts[0]);
       const unitPrice = amount(parts[1]);
-      const line = /^(.+?)(?:\s+([a-z]))?$/i.exec(nextValue);
+      const line = /^(.+?)(?:\s+([a-z]|_))?$/i.exec(nextValue);
       const lineTotal = line && amount(line[1]);
       if (qty === undefined || unitPrice === undefined || lineTotal == null) continue;
-      const vatRate = vatRates.get(line[2]?.toLowerCase());
+      const vatRate = line[2] === "_" ? undefined : vatRates.get(line[2]?.toLowerCase());
       items.push({ index: items.length + 1, name, qty, unitPrice, total: lineTotal, vatRate });
     }
     if (!items.length) return undefined;
