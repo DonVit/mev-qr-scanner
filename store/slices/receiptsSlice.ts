@@ -8,14 +8,22 @@ import type { RootState } from "@/store";
 import type { ReceiptData, ScannedEntry } from "@/types/models";
 import { parseReceiptUrl } from "@/utils/parseReceiptUrl";
 import { loadEntries, saveEntries, saveReceiptData } from "@/utils/storage";
-import { createBackendReceipt, saveBackendReceiptData } from "@/utils/backendApi";
+import {
+  createBackendReceipt,
+  saveBackendReceiptData,
+} from "@/utils/backendApi";
 
 interface ReceiptsState {
   entries: ScannedEntry[];
   status: "idle" | "loading" | "ready" | "error";
+  syncStatus: "idle" | "syncing" | "ready" | "error";
 }
 
-const initialState: ReceiptsState = { entries: [], status: "idle" };
+const initialState: ReceiptsState = {
+  entries: [],
+  status: "idle",
+  syncStatus: "idle",
+};
 
 export const hydrateReceipts = createAsyncThunk<
   ScannedEntry[],
@@ -27,6 +35,31 @@ export const hydrateReceipts = createAsyncThunk<
     return status === "idle" || status === "error";
   },
 });
+
+export const syncLocalReceipts = createAsyncThunk<
+  boolean,
+  void,
+  { state: RootState }
+>(
+  "receipts/syncLocal",
+  async (_, { getState, dispatch }) => {
+    const entries = selectReceiptStorage(getState()).entries;
+    let allSynced = true;
+    for (const entry of entries) {
+      const synced = await queueReceiptWrite(() =>
+        syncEntryWithBackend(entry.id, getState, dispatch),
+      );
+      if (!synced) allSynced = false;
+    }
+    return allSynced;
+  },
+  {
+    condition: (_, { getState }) => {
+      const receipts = selectReceiptStorage(getState());
+      return receipts.status === "ready" && receipts.syncStatus !== "syncing";
+    },
+  },
+);
 
 const receiptsSlice = createSlice({
   name: "receipts",
@@ -49,6 +82,10 @@ const receiptsSlice = createSlice({
       const entry = state.entries.find(({ id }) => id === payload.id);
       if (entry) entry.backendId = payload.backendId;
     },
+    setBackendDataSynced(state, { payload }: PayloadAction<{ id: string }>) {
+      const entry = state.entries.find(({ id }) => id === payload.id);
+      if (entry) entry.backendDataSynced = true;
+    },
   },
   extraReducers(builder) {
     builder
@@ -58,20 +95,87 @@ const receiptsSlice = createSlice({
       .addCase(hydrateReceipts.fulfilled, (state, { payload }) => {
         state.entries = payload;
         state.status = "ready";
+        state.syncStatus = "idle";
       })
       .addCase(hydrateReceipts.rejected, (state) => {
         state.status = "error";
+      })
+      .addCase(syncLocalReceipts.pending, (state) => {
+        state.syncStatus = "syncing";
+      })
+      .addCase(syncLocalReceipts.fulfilled, (state, { payload }) => {
+        state.syncStatus = payload ? "ready" : "error";
+      })
+      .addCase(syncLocalReceipts.rejected, (state) => {
+        state.syncStatus = "error";
       });
   },
 });
 
-// Serialize the read, disk write and Redux update so concurrent scans cannot lose entries.
+// Serialize local storage mutations and backend writes to avoid lost updates.
 let pendingWrite: Promise<unknown> = Promise.resolve();
 
 function queueReceiptWrite<Result>(task: () => Promise<Result>) {
   const write = pendingWrite.then(task);
   pendingWrite = write.catch(() => undefined);
   return write;
+}
+
+async function syncEntryWithBackend(
+  id: string,
+  getState: () => RootState,
+  dispatch: (
+    action:
+      | ReturnType<typeof receiptsSlice.actions.setReceiptData>
+      | ReturnType<typeof receiptsSlice.actions.setBackendId>
+      | ReturnType<typeof receiptsSlice.actions.setBackendDataSynced>,
+  ) => unknown,
+): Promise<boolean> {
+  let entry = selectEntryById(getState(), id);
+  if (!entry) return true;
+
+  try {
+    let backendId = entry.backendId;
+    let data = entry.data;
+    let dataAlreadyOnBackend = entry.backendDataSynced ?? false;
+    if (!backendId) {
+      const remote = await createBackendReceipt(entry);
+      backendId = remote.backendId;
+      if (remote.data) {
+        dataAlreadyOnBackend = true;
+        if (!data) {
+          data = remote.data;
+          await saveReceiptData(entry.id, data);
+          dispatch(
+            receiptsSlice.actions.setReceiptData({ id: entry.id, data }),
+          );
+        }
+      }
+      dispatch(receiptsSlice.actions.setBackendId({ id: entry.id, backendId }));
+      await saveEntries(
+        selectReceiptStorage(getState()).entries.map((item) =>
+          item.id === entry?.id ? { ...item, backendId } : item,
+        ),
+      );
+    }
+
+    if (data && !dataAlreadyOnBackend) {
+      await saveBackendReceiptData(backendId, data);
+      dataAlreadyOnBackend = true;
+    }
+
+    if (dataAlreadyOnBackend && !entry.backendDataSynced) {
+      dispatch(receiptsSlice.actions.setBackendDataSynced({ id: entry.id }));
+      await saveEntries(
+        selectReceiptStorage(getState()).entries.map((item) =>
+          item.id === entry?.id ? { ...item, backendDataSynced: true } : item,
+        ),
+      );
+    }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export const storeScan = createAsyncThunk<
@@ -87,30 +191,16 @@ export const storeScan = createAsyncThunk<
     const existing = entries.find((entry) => entry.url === url);
     if (existing) return existing;
 
-    const entry = {
+    const entry: ScannedEntry = {
       id: randomUUID(),
       url,
       timestamp: new Date().toISOString(),
     };
     await saveEntries([...entries, entry]);
     dispatch(receiptsSlice.actions.addEntry(entry));
-    void queueReceiptWrite(async () => {
-      try {
-        const remote = await createBackendReceipt(entry);
-        const current = selectEntryById(getState(), entry.id);
-        if (!current) return;
-        const updated = { ...current, backendId: remote.backendId };
-        if (remote.data && !current.data) {
-          updated.data = remote.data;
-          await saveReceiptData(entry.id, remote.data);
-          dispatch(receiptsSlice.actions.setReceiptData({ id: entry.id, data: remote.data }));
-        }
-        dispatch(receiptsSlice.actions.setBackendId({ id: entry.id, backendId: remote.backendId }));
-        await saveEntries(selectReceiptStorage(getState()).entries.map((item) => item.id === entry.id ? updated : item));
-      } catch {
-        // Local scanning remains available when the backend is offline.
-      }
-    });
+    void queueReceiptWrite(() =>
+      syncEntryWithBackend(entry.id, getState, dispatch),
+    );
     return entry;
   }),
 );
@@ -127,20 +217,7 @@ export const storeReceiptData = createAsyncThunk<
 
     await saveReceiptData(receipt.id, receipt.data);
     dispatch(receiptsSlice.actions.setReceiptData(receipt));
-    try {
-      let backendId = entry.backendId;
-      if (!backendId) {
-        const remote = await createBackendReceipt(entry);
-        backendId = remote.backendId;
-        dispatch(receiptsSlice.actions.setBackendId({ id: entry.id, backendId }));
-        await saveEntries(selectReceiptStorage(getState()).entries.map((item) =>
-          item.id === entry.id ? { ...item, backendId } : item,
-        ));
-      }
-      await saveBackendReceiptData(backendId, receipt.data);
-    } catch {
-      // Keep the parsed receipt locally if backend persistence is unavailable.
-    }
+    await syncEntryWithBackend(entry.id, getState, dispatch);
   }),
 );
 
