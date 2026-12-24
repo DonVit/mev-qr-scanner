@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import {
+  Alert,
   ActivityIndicator,
   FlatList,
+  Linking,
   Pressable,
   Text,
   TextInput,
@@ -16,6 +18,9 @@ import { ReceiptStorageGate } from "@/components/ui/ReceiptStorageGate";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { useAppSelector } from "@/hooks/useAppSelector";
 import {
+  clearReceiptDownloadFailure,
+  deleteReceipt,
+  markReceiptDownloadFailed,
   selectReceiptStorage,
   storeReceiptData,
 } from "@/store/slices/receiptsSlice";
@@ -46,12 +51,12 @@ export function ReceiptArchive({ section }: { section: ArchiveSection }) {
 }
 
 function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
+  const dispatch = useAppDispatch();
   const entries = useAppSelector(
     (state) => selectReceiptStorage(state).entries,
   );
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
-  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
   const receipts = useMemo(() => listReceiptHistory(entries), [entries]);
   const matches = useMemo(
     () => searchReceiptItems(receipts, query),
@@ -59,9 +64,10 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
   );
   const priceHistory = useMemo(() => getItemPriceHistory(matches), [matches]);
   const missing = receipts.filter(({ entry }) => !entry.data);
-  const pending = missing.filter(({ entry }) => !failed.has(entry.id));
+  const pending = missing.filter(({ entry }) => !entry.downloadFailed);
   const next = focused ? pending[0]?.entry : undefined;
-  const failureCount = missing.length - pending.length;
+  const failed = missing.filter(({ entry }) => entry.downloadFailed);
+  const failureCount = failed.length;
   const isSearch = section === "search";
   let emptySearchMessage: string | undefined;
   if (!receipts.length) {
@@ -83,9 +89,39 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
     }, []),
   );
 
-  const markFailed = useCallback((id: string) => {
-    setFailed((previous) => new Set(previous).add(id));
-  }, []);
+  const markFailed = useCallback(
+    (id: string, message: string) => {
+      void dispatch(markReceiptDownloadFailed({ id, message }));
+    },
+    [dispatch],
+  );
+
+  function retryFailed() {
+    for (const { entry } of failed) {
+      void dispatch(clearReceiptDownloadFailure(entry.id));
+    }
+  }
+
+  function openUrl(url: string) {
+    void Linking.openURL(url).catch(() =>
+      Alert.alert("Could not open the browser."),
+    );
+  }
+
+  function confirmDelete(id: string) {
+    Alert.alert(
+      "Delete receipt from this device?",
+      "This permanently removes the saved receipt and its items from this device.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => void dispatch(deleteReceipt(id)),
+        },
+      ],
+    );
+  }
 
   const pendingMessage =
     pending.length === 1
@@ -145,8 +181,8 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
                   : `Could not load items from ${failureCount} receipts.`}
               </Text>
               <ActionButton
-                label="Retry loading items"
-                onPress={() => setFailed(new Set())}
+                label="Retry failed receipts"
+                onPress={retryFailed}
                 secondary
               />
             </View>
@@ -216,30 +252,76 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
               <HistoryNotice message="No scanned receipts yet." />
             }
             renderItem={({ item: receipt }) => (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => openReceipt(receipt.entry.id)}
-                className="flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 active:opacity-75 dark:border-slate-700 dark:bg-slate-800"
+              <View
+                className={`gap-3 rounded-2xl border px-4 py-3 ${
+                  receipt.entry.downloadFailed
+                    ? "border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950/40"
+                    : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
+                }`}
               >
-                <View className="flex-1 gap-1">
-                  <Text className="text-base font-semibold text-ink dark:text-white">
-                    {receiptTitle(receipt)}
-                  </Text>
-                  {receipt.meta.date && (
-                    <Text className="text-sm text-slate-600 dark:text-slate-300">
-                      {receipt.meta.date}
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => openReceipt(receipt.entry.id)}
+                  className="flex-row items-center gap-3 active:opacity-75"
+                >
+                  <View className="flex-1 gap-1">
+                    <Text
+                      className={`text-base font-semibold ${
+                        receipt.entry.downloadFailed
+                          ? "text-red-700 dark:text-red-300"
+                          : "text-ink dark:text-white"
+                      }`}
+                    >
+                      {receiptTitle(receipt)}
+                    </Text>
+                    {receipt.meta.date && (
+                      <Text className="text-sm text-slate-600 dark:text-slate-300">
+                        {receipt.meta.date}
+                      </Text>
+                    )}
+                    {receipt.entry.downloadFailed && (
+                      <Text className="text-sm font-medium text-red-700 dark:text-red-300">
+                        Items could not be loaded
+                      </Text>
+                    )}
+                  </View>
+                  {receipt.meta.total !== undefined && (
+                    <Text
+                      className={`text-right text-sm font-semibold ${
+                        receipt.entry.downloadFailed
+                          ? "text-red-700 dark:text-red-300"
+                          : "text-pine dark:text-mint"
+                      }`}
+                    >
+                      {formatReceiptAmount(
+                        receipt.meta.total,
+                        receipt.meta.currency,
+                      )}
                     </Text>
                   )}
-                </View>
-                {receipt.meta.total !== undefined && (
-                  <Text className="text-right text-sm font-semibold text-pine dark:text-mint">
-                    {formatReceiptAmount(
-                      receipt.meta.total,
-                      receipt.meta.currency,
-                    )}
-                  </Text>
+                </Pressable>
+                {receipt.entry.downloadFailed && (
+                  <View className="flex-row flex-wrap gap-2">
+                    <ReceiptAction
+                      label="Open URL"
+                      onPress={() => openUrl(receipt.entry.url)}
+                    />
+                    <ReceiptAction
+                      label="Reload"
+                      onPress={() =>
+                        void dispatch(
+                          clearReceiptDownloadFailure(receipt.entry.id),
+                        )
+                      }
+                    />
+                    <ReceiptAction
+                      label="Delete"
+                      destructive
+                      onPress={() => confirmDelete(receipt.entry.id)}
+                    />
+                  </View>
                 )}
-              </Pressable>
+              </View>
             )}
           />
         )}
@@ -256,19 +338,62 @@ function HistoryNotice({ message }: { message: string }) {
   );
 }
 
+function ReceiptAction({
+  label,
+  onPress,
+  destructive = false,
+}: {
+  label: string;
+  onPress: () => void;
+  destructive?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      className={`rounded-xl border px-3 py-2 active:opacity-70 ${
+        destructive
+          ? "border-red-300 dark:border-red-800"
+          : "border-slate-300 dark:border-slate-600"
+      }`}
+    >
+      <Text
+        className={`text-sm font-semibold ${
+          destructive
+            ? "text-red-700 dark:text-red-300"
+            : "text-ink dark:text-white"
+        }`}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 function HistoryReceiptLoader({
   entry,
   onFailure,
 }: {
   entry: ScannedEntry;
-  onFailure: (id: string) => void;
+  onFailure: (id: string, message: string) => void;
 }) {
   const dispatch = useAppDispatch();
   const { id, url } = entry;
-  const fail = useCallback(() => onFailure(id), [id, onFailure]);
+  const fail = useCallback(
+    (message: string) => onFailure(id, message),
+    [id, onFailure],
+  );
 
   function receiveData(data: ReceiptData) {
-    void dispatch(storeReceiptData({ id, data })).unwrap().catch(fail);
+    void dispatch(storeReceiptData({ id, data }))
+      .unwrap()
+      .catch((error: unknown) =>
+        fail(
+          error instanceof Error
+            ? error.message
+            : "Could not save receipt items.",
+        ),
+      );
   }
 
   return <HiddenWebView url={url} onData={receiveData} onError={fail} />;

@@ -18,6 +18,12 @@ function isScannedEntry(value: unknown): value is ScannedEntry {
     (!("backendDataSynced" in value) ||
       value.backendDataSynced === undefined ||
       typeof value.backendDataSynced === "boolean") &&
+    (!("downloadFailed" in value) ||
+      value.downloadFailed === undefined ||
+      typeof value.downloadFailed === "boolean") &&
+    (!("downloadError" in value) ||
+      value.downloadError === undefined ||
+      typeof value.downloadError === "string") &&
     (!("backendId" in value && value.backendId !== undefined) ||
       (typeof value.backendId === "string" && value.backendId.length > 0)) &&
     "url" in value &&
@@ -44,13 +50,25 @@ export async function loadEntries(): Promise<ScannedEntry[]> {
       urls.add(url);
       return true;
     })
-    .map(({ id, url, timestamp, backendId, backendDataSynced }) => ({
-      id,
-      url,
-      timestamp,
-      backendId,
-      backendDataSynced,
-    }));
+    .map(
+      ({
+        id,
+        url,
+        timestamp,
+        backendId,
+        backendDataSynced,
+        downloadFailed,
+        downloadError,
+      }) => ({
+        id,
+        url,
+        timestamp,
+        backendId,
+        backendDataSynced,
+        downloadFailed,
+        downloadError,
+      }),
+    );
   if (!entries.length) return entries;
 
   const cache = new Map(
@@ -65,12 +83,22 @@ export async function loadEntries(): Promise<ScannedEntry[]> {
 
 export async function saveEntries(entries: ScannedEntry[]): Promise<void> {
   const scans = entries.map(
-    ({ id, url, timestamp, backendId, backendDataSynced }) => ({
+    ({
+      id,
+      url,
+      timestamp,
+      backendId,
+      backendDataSynced,
+      downloadFailed,
+      downloadError,
+    }) => ({
       id,
       url,
       timestamp,
       ...(backendId ? { backendId } : {}),
       ...(backendDataSynced ? { backendDataSynced } : {}),
+      ...(downloadFailed ? { downloadFailed } : {}),
+      ...(downloadError ? { downloadError } : {}),
     }),
   );
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(scans));
@@ -81,4 +109,8 @@ export async function saveReceiptData(
   data: ReceiptData,
 ): Promise<void> {
   await AsyncStorage.setItem(receiptDataKey(id), JSON.stringify(data));
+}
+
+export async function deleteReceiptData(id: string): Promise<void> {
+  await AsyncStorage.removeItem(receiptDataKey(id));
 }

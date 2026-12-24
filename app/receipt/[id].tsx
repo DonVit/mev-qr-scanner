@@ -7,10 +7,14 @@ import { ReceiptHeader } from "@/components/receipt/ReceiptHeader";
 import { ReceiptTable } from "@/components/receipt/ReceiptTable";
 import { ErrorMessage } from "@/components/ui/ErrorMessage";
 import { LoadingOverlay } from "@/components/ui/LoadingOverlay";
+import { ActionButton } from "@/components/ui/ActionButton";
 import { ReceiptStorageGate } from "@/components/ui/ReceiptStorageGate";
+import { WEBVIEW_RETRY_DELAY_MS } from "@/constants/config";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
 import { useAppSelector } from "@/hooks/useAppSelector";
 import {
+  clearReceiptDownloadFailure,
+  markReceiptDownloadFailed,
   selectEntryById,
   storeReceiptData,
 } from "@/store/slices/receiptsSlice";
@@ -53,13 +57,25 @@ function ReceiptDetail({ entry, meta }: ReceiptDetailProps) {
   const details = mergeReceiptMeta(meta, data);
 
   useEffect(() => {
-    if (data) return;
-    const timer = setInterval(() => {
+    if (data || !error) return;
+    const timer = setTimeout(() => {
       setError(undefined);
       setRetry((value) => value + 1);
-    }, 30_000);
-    return () => clearInterval(timer);
-  }, [data]);
+      void dispatch(clearReceiptDownloadFailure(entry.id));
+    }, WEBVIEW_RETRY_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [data, dispatch, entry.id, error]);
+
+  function handleLoadError(message: string) {
+    setError(message);
+    void dispatch(markReceiptDownloadFailed({ id: entry.id, message }));
+  }
+
+  function reload() {
+    setError(undefined);
+    setRetry((value) => value + 1);
+    void dispatch(clearReceiptDownloadFailure(entry.id));
+  }
 
   function receiveData(data: ReceiptData) {
     setFetchedData(data);
@@ -75,7 +91,7 @@ function ReceiptDetail({ entry, meta }: ReceiptDetailProps) {
           key={retry}
           url={entry.url}
           onData={receiveData}
-          onError={setError}
+          onError={handleLoadError}
         />
       )}
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
@@ -94,10 +110,13 @@ function ReceiptDetail({ entry, meta }: ReceiptDetailProps) {
             )}
           </>
         ) : error ? (
-          <ErrorMessage
-            message={`${error} The URL is saved. Retrying automatically every 30 seconds while this screen is open.`}
-            url={entry.url}
-          />
+          <View className="gap-3">
+            <ErrorMessage
+              message={`${error} The URL is saved. Retrying automatically in 60 seconds while this screen is open.`}
+              url={entry.url}
+            />
+            <ActionButton label="Reload now" onPress={reload} secondary />
+          </View>
         ) : (
           <LoadingOverlay message="Loading receipt…" />
         )}

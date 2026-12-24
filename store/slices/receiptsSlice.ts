@@ -7,7 +7,12 @@ import { randomUUID } from "expo-crypto";
 import type { RootState } from "@/store";
 import type { ReceiptData, ScannedEntry } from "@/types/models";
 import { parseReceiptUrl } from "@/utils/parseReceiptUrl";
-import { loadEntries, saveEntries, saveReceiptData } from "@/utils/storage";
+import {
+  deleteReceiptData,
+  loadEntries,
+  saveEntries,
+  saveReceiptData,
+} from "@/utils/storage";
 import {
   createBackendReceipt,
   saveBackendReceiptData,
@@ -73,7 +78,11 @@ const receiptsSlice = createSlice({
       { payload }: PayloadAction<{ id: string; data: ReceiptData }>,
     ) {
       const entry = state.entries.find(({ id }) => id === payload.id);
-      if (entry) entry.data = payload.data;
+      if (entry) {
+        entry.data = payload.data;
+        entry.downloadFailed = false;
+        entry.downloadError = undefined;
+      }
     },
     setBackendId(
       state,
@@ -85,6 +94,26 @@ const receiptsSlice = createSlice({
     setBackendDataSynced(state, { payload }: PayloadAction<{ id: string }>) {
       const entry = state.entries.find(({ id }) => id === payload.id);
       if (entry) entry.backendDataSynced = true;
+    },
+    setDownloadFailure(
+      state,
+      { payload }: PayloadAction<{ id: string; message: string }>,
+    ) {
+      const entry = state.entries.find(({ id }) => id === payload.id);
+      if (entry) {
+        entry.downloadFailed = true;
+        entry.downloadError = payload.message;
+      }
+    },
+    clearDownloadFailure(state, { payload }: PayloadAction<{ id: string }>) {
+      const entry = state.entries.find(({ id }) => id === payload.id);
+      if (entry) {
+        entry.downloadFailed = false;
+        entry.downloadError = undefined;
+      }
+    },
+    removeEntry(state, { payload }: PayloadAction<{ id: string }>) {
+      state.entries = state.entries.filter(({ id }) => id !== payload.id);
     },
   },
   extraReducers(builder) {
@@ -217,7 +246,66 @@ export const storeReceiptData = createAsyncThunk<
 
     await saveReceiptData(receipt.id, receipt.data);
     dispatch(receiptsSlice.actions.setReceiptData(receipt));
+    await saveEntries(selectReceiptStorage(getState()).entries);
     await syncEntryWithBackend(entry.id, getState, dispatch);
+  }),
+);
+
+export const markReceiptDownloadFailed = createAsyncThunk<
+  void,
+  { id: string; message: string },
+  { state: RootState }
+>("receipts/markDownloadFailed", ({ id, message }, { getState, dispatch }) =>
+  queueReceiptWrite(async () => {
+    const entry = selectEntryById(getState(), id);
+    if (!entry || entry.data) return;
+    const failedEntry = {
+      ...entry,
+      downloadFailed: true,
+      downloadError: message,
+    };
+    await saveEntries(
+      selectReceiptStorage(getState()).entries.map((item) =>
+        item.id === id ? failedEntry : item,
+      ),
+    );
+    dispatch(receiptsSlice.actions.setDownloadFailure({ id, message }));
+  }),
+);
+
+export const clearReceiptDownloadFailure = createAsyncThunk<
+  void,
+  string,
+  { state: RootState }
+>("receipts/clearDownloadFailure", (id, { getState, dispatch }) =>
+  queueReceiptWrite(async () => {
+    const entry = selectEntryById(getState(), id);
+    if (!entry || (!entry.downloadFailed && !entry.downloadError)) return;
+    const retriedEntry = {
+      ...entry,
+      downloadFailed: false,
+      downloadError: undefined,
+    };
+    await saveEntries(
+      selectReceiptStorage(getState()).entries.map((item) =>
+        item.id === id ? retriedEntry : item,
+      ),
+    );
+    dispatch(receiptsSlice.actions.clearDownloadFailure({ id }));
+  }),
+);
+
+export const deleteReceipt = createAsyncThunk<
+  void,
+  string,
+  { state: RootState }
+>("receipts/deleteLocal", (id, { getState, dispatch }) =>
+  queueReceiptWrite(async () => {
+    const entries = selectReceiptStorage(getState()).entries;
+    if (!entries.some((entry) => entry.id === id)) return;
+    await saveEntries(entries.filter((entry) => entry.id !== id));
+    await deleteReceiptData(id);
+    dispatch(receiptsSlice.actions.removeEntry({ id }));
   }),
 );
 
