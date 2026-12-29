@@ -13,6 +13,18 @@ npm start
 
 Open the development session on the phone, grant camera access, and scan an SFS receipt. Use a real QR code to check the camera, the receipt page, and the browser fallback.
 
+### Run on an iPhone
+
+For a quick local run, install Expo Go from the App Store, run `npm start` on a computer and scan the Expo QR code with the iPhone camera. Keep the phone and computer on a network that can reach the Expo tunnel.
+
+To install a standalone iOS build, install and sign in to EAS CLI (`npm install -g eas-cli`, then `eas login`) and run:
+
+```sh
+npm run build:ios
+```
+
+The `preview` profile creates an internal iOS build. EAS will prompt for Apple signing credentials and device registration as needed; an Apple Developer account is required for an installable physical-device build. After the build finishes, open its install link on the registered iPhone. For App Store distribution, use an EAS production profile and the normal App Store submission process.
+
 ## Local backend
 
 The Fastify API and PostgreSQL schema are in `backend/`. Start Docker Desktop, then run:
