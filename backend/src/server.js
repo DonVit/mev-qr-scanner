@@ -94,6 +94,33 @@ app.get("/ready", async (_request, reply) => {
   catch { return reply.code(503).send({ status: "unavailable" }); }
 });
 
+async function googleClaims(idToken) {
+  const allowedAudiences = (process.env.GOOGLE_OAUTH_CLIENT_IDS ?? "").split(",").map((value) => value.trim()).filter(Boolean);
+  if (!idToken || !allowedAudiences.length) return null;
+  const verification = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+  if (!verification.ok) return null;
+  const claims = await verification.json();
+  return allowedAudiences.includes(claims.aud) && claims.sub && claims.email && claims.email_verified === "true" ? claims : null;
+}
+
+app.post("/api/v1/auth/google", async (request, reply) => {
+  const { idToken } = request.body ?? {};
+  if (typeof idToken !== "string" || !idToken || !process.env.GOOGLE_OAUTH_CLIENT_IDS) {
+    return reply.code(400).send({ error: { code: "GOOGLE_AUTH_UNAVAILABLE", message: "Google sign-in is not configured." } });
+  }
+  const claims = await googleClaims(idToken);
+  if (!claims) {
+    return reply.code(401).send({ error: { code: "INVALID_GOOGLE_TOKEN", message: "Google sign-in could not be verified." } });
+  }
+  const name = typeof claims.name === "string" && claims.name.trim() ? claims.name.trim() : claims.email;
+  const { rows } = await pool.query(
+    `INSERT INTO users (google_sub, email, name) VALUES ($1,$2,$3)
+     ON CONFLICT (google_sub) DO UPDATE SET email=EXCLUDED.email, name=EXCLUDED.name, updated_at=now()
+     RETURNING id, email, name`, [claims.sub, claims.email, name],
+  );
+  return { user: rows[0] };
+});
+
 app.post("/api/v1/receipts", async (request, reply) => {
   const { localId, sourceUrl, scannedAt, device } = request.body ?? {};
   const canonical = canonicalReceiptUrl(sourceUrl);
@@ -108,6 +135,9 @@ app.post("/api/v1/receipts", async (request, reply) => {
     return reply.code(400).send({ error: { code: "INVALID_DEVICE_IDENTITY", message: "Device ID, name, and supported platform are required." } });
   }
   const meta = metadataFromUrl(canonical);
+  const bearer = request.headers.authorization?.startsWith("Bearer ") ? request.headers.authorization.slice(7) : null;
+  const claims = bearer ? await googleClaims(bearer) : null;
+  const userId = claims ? (await pool.query("SELECT id FROM users WHERE google_sub = $1", [claims.sub])).rows[0]?.id ?? null : null;
   const client = await pool.connect();
   let receiptId;
   let created = false;
@@ -124,9 +154,9 @@ app.post("/api/v1/receipts", async (request, reply) => {
       [device.deviceId, device.name.trim(), device.platform, device.deviceModel ?? null, device.osVersion == null ? null : String(device.osVersion), device.appVersion ?? null],
     );
     const inserted = await client.query(
-      `INSERT INTO receipts (source_url, scanned_at, fiscal_code, registration_number, receipt_number, receipt_date, currency, total)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (source_url) DO NOTHING RETURNING *`,
-      [canonical, scanTime.toISOString(), meta.fiscalCode ?? null, meta.registrationNumber ?? null, meta.receiptNumber ?? null, meta.receiptDate ?? null, meta.currency, meta.total ?? null],
+      `INSERT INTO receipts (source_url, scanned_at, fiscal_code, registration_number, receipt_number, receipt_date, currency, total, user_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (source_url) DO NOTHING RETURNING *`,
+      [canonical, scanTime.toISOString(), meta.fiscalCode ?? null, meta.registrationNumber ?? null, meta.receiptNumber ?? null, meta.receiptDate ?? null, meta.currency, meta.total ?? null, userId],
     );
     created = inserted.rowCount === 1;
     const row = inserted.rows[0] ?? (await client.query("SELECT * FROM receipts WHERE source_url = $1", [canonical])).rows[0];

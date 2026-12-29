@@ -2,6 +2,7 @@ import { router, useGlobalSearchParams, usePathname } from "expo-router";
 import ReceiptText from "lucide-react-native/icons/receipt-text";
 import ScanQrCode from "lucide-react-native/icons/scan-qr-code";
 import Search from "lucide-react-native/icons/search";
+import { GoogleAuthButton } from "@/components/ui/GoogleAuthButton";
 import { Pressable, useColorScheme, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -59,6 +60,7 @@ export function NavigationToolbar() {
             </Pressable>
           );
         })}
+        <GoogleAuthButton />
       </View>
     </SafeAreaView>
   );

@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import type { ReceiptData, ScannedEntry } from "@/types/models";
 import { getDeviceIdentity } from "@/utils/deviceIdentity";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL ??
   (Platform.OS === "android" ? "http://10.0.2.2:3000" : "http://127.0.0.1:3000");
@@ -28,12 +29,21 @@ interface BackendReceipt {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = await AsyncStorage.getItem("mevqr_google_id_token");
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
-    headers: { "content-type": "application/json", ...init?.headers },
+    headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}), ...init?.headers },
   });
   if (!response.ok) throw new Error(`Backend request failed (${response.status})`);
   return response.json() as Promise<T>;
+}
+
+export interface AuthenticatedUser { id: string; email: string; name: string }
+
+export function backendGoogleLogin(idToken: string) {
+  return request<{ user: AuthenticatedUser }>("/api/v1/auth/google", {
+    method: "POST", headers: { authorization: `Bearer ${idToken}` }, body: JSON.stringify({ idToken }),
+  });
 }
 
 function numberOrUndefined(value: number | string | null | undefined) {
