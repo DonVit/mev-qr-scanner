@@ -51,9 +51,11 @@ export const syncLocalReceipts = createAsyncThunk<
     const entries = selectReceiptStorage(getState()).entries;
     let allSynced = true;
     for (const entry of entries) {
+      dispatch(receiptsSlice.actions.setBackendSyncStatus({ id: entry.id, status: "syncing" }));
       const synced = await queueReceiptWrite(() =>
         syncEntryWithBackend(entry.id, getState, dispatch),
       );
+      dispatch(receiptsSlice.actions.setBackendSyncStatus({ id: entry.id, status: synced ? "synced" : "failed" }));
       if (!synced) allSynced = false;
     }
     return allSynced;
@@ -94,6 +96,13 @@ const receiptsSlice = createSlice({
     setBackendDataSynced(state, { payload }: PayloadAction<{ id: string }>) {
       const entry = state.entries.find(({ id }) => id === payload.id);
       if (entry) entry.backendDataSynced = true;
+    },
+    setBackendSyncStatus(
+      state,
+      { payload }: PayloadAction<{ id: string; status: "syncing" | "synced" | "failed" }>,
+    ) {
+      const entry = state.entries.find(({ id }) => id === payload.id);
+      if (entry) entry.backendSyncStatus = payload.status;
     },
     setDownloadFailure(
       state,
@@ -228,7 +237,12 @@ export const storeScan = createAsyncThunk<
     await saveEntries([...entries, entry]);
     dispatch(receiptsSlice.actions.addEntry(entry));
     void queueReceiptWrite(() =>
-      syncEntryWithBackend(entry.id, getState, dispatch),
+      (async () => {
+        dispatch(receiptsSlice.actions.setBackendSyncStatus({ id: entry.id, status: "syncing" }));
+        const synced = await syncEntryWithBackend(entry.id, getState, dispatch);
+        dispatch(receiptsSlice.actions.setBackendSyncStatus({ id: entry.id, status: synced ? "synced" : "failed" }));
+        return synced;
+      })(),
     );
     return entry;
   }),
@@ -247,7 +261,9 @@ export const storeReceiptData = createAsyncThunk<
     await saveReceiptData(receipt.id, receipt.data);
     dispatch(receiptsSlice.actions.setReceiptData(receipt));
     await saveEntries(selectReceiptStorage(getState()).entries);
-    await syncEntryWithBackend(entry.id, getState, dispatch);
+    dispatch(receiptsSlice.actions.setBackendSyncStatus({ id: entry.id, status: "syncing" }));
+    const synced = await syncEntryWithBackend(entry.id, getState, dispatch);
+    dispatch(receiptsSlice.actions.setBackendSyncStatus({ id: entry.id, status: synced ? "synced" : "failed" }));
   }),
 );
 

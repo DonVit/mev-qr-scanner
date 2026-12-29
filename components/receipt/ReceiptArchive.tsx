@@ -34,6 +34,16 @@ import {
 } from "@/utils/receiptHistory";
 
 type ArchiveSection = "search" | "history";
+type ReceiptColor = "green" | "yellow" | "red";
+
+function receiptColor({ entry }: HistoryReceipt): ReceiptColor {
+  if (entry.downloadFailed || entry.backendSyncStatus === "failed") return "red";
+  if (
+    entry.backendSyncStatus === "synced" ||
+    (entry.backendId && (!entry.data || entry.backendDataSynced))
+  ) return "green";
+  return "yellow";
+}
 
 function receiptTitle({ entry, meta }: HistoryReceipt) {
   return (
@@ -57,6 +67,7 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
   );
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
+  const [receiptFilter, setReceiptFilter] = useState<ReceiptColor | null>(null);
   const receipts = useMemo(() => listReceiptHistory(entries), [entries]);
   const matches = useMemo(
     () => searchReceiptItems(receipts, query),
@@ -68,6 +79,14 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
   const next = focused ? pending[0]?.entry : undefined;
   const failed = missing.filter(({ entry }) => entry.downloadFailed);
   const failureCount = failed.length;
+  const colorCounts = useMemo(() => {
+    const counts: Record<ReceiptColor, number> = { green: 0, yellow: 0, red: 0 };
+    for (const receipt of receipts) counts[receiptColor(receipt)] += 1;
+    return counts;
+  }, [receipts]);
+  const visibleReceipts = receiptFilter
+    ? receipts.filter((receipt) => receiptColor(receipt) === receiptFilter)
+    : receipts;
   const isSearch = section === "search";
   let emptySearchMessage: string | undefined;
   if (!receipts.length) {
@@ -170,21 +189,27 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
               </Text>
             </View>
           )}
-          {failureCount > 0 && pending.length === 0 && (
-            <View className="gap-2 rounded-2xl bg-slate-100 p-3 dark:bg-slate-800">
-              <Text
-                className="text-sm text-ink dark:text-white"
-                accessibilityLiveRegion="polite"
-              >
-                {failureCount === 1
-                  ? "Could not load items from 1 receipt."
-                  : `Could not load items from ${failureCount} receipts.`}
-              </Text>
-              <ActionButton
-                label="Retry failed receipts"
-                onPress={retryFailed}
-                secondary
-              />
+          {!isSearch && (
+            <View className="flex-row gap-2" accessibilityLabel="Filter receipts by save status">
+              {(["green", "yellow", "red"] as const).map((color) => (
+                colorCounts[color] > 0 ? (
+                  <Pressable
+                    key={color}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: receiptFilter === color }}
+                    accessibilityLabel={`${color} receipts: ${colorCounts[color]}`}
+                    onPress={() => setReceiptFilter(receiptFilter === color ? null : color)}
+                    className={`min-w-12 items-center rounded-lg border-2 px-3 py-2 ${
+                      receiptFilter === color ? "border-ink dark:border-white" : "border-transparent"
+                    } ${color === "green" ? "bg-green-500" : color === "yellow" ? "bg-yellow-400" : "bg-red-500"}`}
+                  >
+                    <Text className="font-bold text-white">{colorCounts[color]}</Text>
+                  </Pressable>
+                ) : null
+              ))}
+              {failureCount > 0 && (
+                <ActionButton label="Retry failed receipts" onPress={retryFailed} secondary />
+              )}
             </View>
           )}
         </View>
@@ -241,7 +266,7 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
         ) : (
           <FlatList
             key="receipts"
-            data={receipts}
+            data={visibleReceipts}
             keyExtractor={({ entry }) => entry.id}
             contentContainerStyle={{
               paddingHorizontal: 20,
@@ -249,7 +274,13 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
               gap: 10,
             }}
             ListEmptyComponent={
-              <HistoryNotice message="No scanned receipts yet." />
+              <HistoryNotice
+                message={
+                  receipts.length && receiptFilter
+                    ? `No ${receiptFilter} receipts.`
+                    : "No scanned receipts yet."
+                }
+              />
             }
             renderItem={({ item: receipt }) => (
               <View
@@ -259,6 +290,18 @@ function ReceiptArchiveContent({ section }: { section: ArchiveSection }) {
                     : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
                 }`}
               >
+                <View
+                  accessible
+                  accessibilityRole="image"
+                  accessibilityLabel={`Receipt status: ${receiptColor(receipt)}${receipt.entry.downloadFailed ? ", items failed to load" : ""}`}
+                  className={`absolute left-2 top-2 z-10 h-3 w-3 rounded-full ${
+                    receiptColor(receipt) === "red"
+                      ? "bg-red-500"
+                      : receiptColor(receipt) === "green"
+                        ? "bg-green-500"
+                        : "bg-yellow-400"
+                  }`}
+                />
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => openReceipt(receipt.entry.id)}

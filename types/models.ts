@@ -4,6 +4,7 @@ export interface ScannedEntry {
   timestamp: string;
   backendId?: string;
   backendDataSynced?: boolean;
+  backendSyncStatus?: "syncing" | "synced" | "failed";
   downloadFailed?: boolean;
   downloadError?: string;
   data?: ReceiptData;
